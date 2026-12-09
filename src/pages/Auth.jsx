@@ -4,6 +4,7 @@ import { useAuth } from '../context/AuthContext';
 import { Brand } from '../components/Layout';
 import Icon from '../components/Icon';
 import { PHOTOS } from '../data/photos';
+import { validateAuth } from '../services/validation';
 
 export default function Auth({ mode }) {
   const registering = mode === 'register';
@@ -18,7 +19,10 @@ export default function Auth({ mode }) {
   if (!loading && user) return <Navigate to={location.state?.from || (user.role === 'ADMIN' ? '/admin' : '/')} replace />;
 
   const submit = async (event) => {
-    event.preventDefault(); setError(''); setSending(true);
+    event.preventDefault();
+    const validationError = validateAuth(form, registering);
+    if (validationError) { setError(validationError); return; }
+    setError(''); setSending(true);
     try {
       const logged = registering ? await register(form) : await login(form.email, form.password);
       const from = location.state?.from;

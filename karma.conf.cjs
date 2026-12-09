@@ -15,10 +15,11 @@ module.exports = function (config) {
         { type: "html", subdir: "html" },
         { type: "text-summary" },
         { type: "lcovonly", subdir: ".", file: "lcov.info" },
+        { type: "json-summary", subdir: ".", file: "coverage-summary.json" },
       ],
     },
 
-    // Desactivar el orden aleatorio temporalmente
+    // Orden aleatorio para detectar dependencia entre pruebas.
     client: {
       jasmine: {
         random: true,

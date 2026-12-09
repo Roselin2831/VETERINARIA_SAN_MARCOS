@@ -9,6 +9,7 @@ import Icon from '../components/Icon';
 import ProductImage from '../components/ProductImage';
 import { PRODUCT_PHOTOS } from '../data/photos';
 import { statusLabel } from './MyOrders';
+import { validateProduct } from '../services/validation';
 
 const blank = { name: '', category: 'Alimentos', price: '', stock: '', offer: false, description: '', emoji: '🐾', imageUrl: '' };
 const EMOJIS = ['🐾', '🐶', '🐱', '🐰', '🦜', '🦴', '🥩', '🧴', '🛁', '💊', '💉', '🧸'];
@@ -36,7 +37,10 @@ export default function Admin() {
 
   const change = (event) => setForm({ ...form, [event.target.name]: event.target.type === 'checkbox' ? event.target.checked : event.target.value });
   const submit = async (event) => {
-    event.preventDefault(); setSaving(true);
+    event.preventDefault();
+    const validationError = validateProduct(form);
+    if (validationError) { setError(validationError); setNotice(''); return; }
+    setSaving(true);
     const ok = await run(() => editing ? updateProduct(editing, form) : createProduct(form), editing ? 'Producto actualizado.' : 'Producto creado.');
     if (ok) { await refreshProducts(); setForm(blank); setEditing(null); }
     setSaving(false);

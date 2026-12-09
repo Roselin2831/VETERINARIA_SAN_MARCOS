@@ -26,7 +26,7 @@ export const SESSION_KEY = KEY;
 export const tokenExpiresAt = (token) => {
   try {
     const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
-    return payload.exp * 1000;
+    return typeof payload.exp === 'number' && Number.isFinite(payload.exp) ? payload.exp * 1000 : 0;
   } catch {
     return 0;
   }

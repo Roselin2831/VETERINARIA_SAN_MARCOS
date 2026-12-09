@@ -5,6 +5,7 @@ import {
   screen,
   fireEvent,
   cleanup,
+  waitFor,
 } from "@testing-library/react";
 
 import ProductCard from "../src/components/ProductCard.jsx";
@@ -37,13 +38,16 @@ function ContadorCarrito() {
 }
 
 // Mostrar producto utilizando el contexto real de React
-function mostrarProducto(producto = productoPrueba) {
-  return render(
+async function mostrarProducto(producto = productoPrueba) {
+  const view = render(
     <ShopProvider>
       <ProductCard product={producto} />
       <ContadorCarrito />
     </ShopProvider>
   );
+  await waitFor(() => expect(window.fetch).toHaveBeenCalled());
+  await waitFor(() => expect(view.container.querySelector('.pcard')).toBeTruthy());
+  return view;
 }
 
 describe("ProductCard - Pruebas de React", () => {
@@ -51,7 +55,8 @@ describe("ProductCard - Pruebas de React", () => {
   beforeEach(() => {
     // Reiniciar la información usada por las pruebas
     localStorage.removeItem("san-marcos-store-v2");
-    localStorage.removeItem("san-marcos-cart-v2");
+    localStorage.removeItem("san-marcos-cart-v3");
+    spyOn(window, 'fetch').and.callFake(async () => new Response(JSON.stringify([productoPrueba]), { status: 200 }));
     sessionStorage.removeItem("san-marcos-user");
   });
 
@@ -60,12 +65,12 @@ describe("ProductCard - Pruebas de React", () => {
     cleanup();
 
     localStorage.removeItem("san-marcos-store-v2");
-    localStorage.removeItem("san-marcos-cart-v2");
+    localStorage.removeItem("san-marcos-cart-v3");
     sessionStorage.removeItem("san-marcos-user");
   });
 
-  it("CP-14: muestra el nombre y precio del producto", () => {
-    mostrarProducto();
+  it("CP-14: muestra el nombre y precio del producto", async () => {
+    await mostrarProducto();
 
     expect(
       screen.getByText("Alimento para perro")
@@ -76,16 +81,16 @@ describe("ProductCard - Pruebas de React", () => {
     ).toBeTruthy();
   });
 
-  it("CP-15: muestra la etiqueta de oferta", () => {
-    mostrarProducto();
+  it("CP-15: muestra la etiqueta de oferta", async () => {
+    await mostrarProducto();
 
     expect(
       screen.getByText("Oferta")
     ).toBeTruthy();
   });
 
-  it("CP-16: deshabilita el botón cuando no hay stock", () => {
-    mostrarProducto({
+  it("CP-16: deshabilita el botón cuando no hay stock", async () => {
+    await mostrarProducto({
       ...productoPrueba,
       stock: 0,
     });
@@ -97,8 +102,8 @@ describe("ProductCard - Pruebas de React", () => {
     expect(boton.disabled).toBeTrue();
   });
 
-  it("CP-17: agrega un producto al carrito", () => {
-    mostrarProducto();
+  it("CP-17: agrega un producto al carrito", async () => {
+    await mostrarProducto();
 
     const boton = screen.getByRole("button", {
       name: "Agregar",

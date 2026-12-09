@@ -6,6 +6,7 @@ import { createOrder } from '../services/orderService';
 import { formatMoney, toneFor } from '../components/ProductCard';
 import Icon from '../components/Icon';
 import ProductImage from '../components/ProductImage';
+import { validateCheckout } from '../services/validation';
 
 // Los valores (value) son los que el backend guarda; no cambiarlos sin actualizar la API.
 const DELIVERY = [
@@ -41,6 +42,8 @@ export default function Checkout() {
   const submit = async (event) => {
     event.preventDefault();
     if (!cart.length) return navigate('/carrito');
+    const validationError = validateCheckout(form);
+    if (validationError) { setError(validationError); return; }
     setError(''); setSending(true);
     try {
       const order = await createOrder(form, cart);
@@ -67,9 +70,9 @@ export default function Checkout() {
 
   return <section className="container pb-4">
     <header className="page-head">
-      <p className="kicker"><Icon name="lock" size={14} />Pago seguro</p>
+      <p className="kicker"><Icon name="lock" size={14} />Confirmación de pedido</p>
       <h1>Finalizar compra</h1>
-      <p>Completa tus datos. El total final lo calcula el servidor con los precios vigentes.</p>
+      <p>Completa tus datos. El total final lo calcula el servidor con los precios vigentes. Esta demostración registra el medio de pago y no realiza cobros.</p>
       <ol className="steps" aria-label="Progreso de la compra">
         <li className="step done"><span className="step-num"><Icon name="check" size={14} /></span>Carrito</li>
         <li className="step-sep" aria-hidden="true" />
